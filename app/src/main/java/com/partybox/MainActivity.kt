@@ -30,7 +30,8 @@ class MainActivity : Activity(), RoomServer.Listener {
         status=label("در حال راه‌اندازی…",16f); root.addView(status)
         val ip = findLocalIp() ?: "127.0.0.1"
         val url = "http://$ip:8080"
-        val qr=ImageView(this).apply { setImageBitmap(qrBitmap(url)) }
+        val joinUrl = "$url/controller"
+        val qr=ImageView(this).apply { setImageBitmap(qrBitmap(joinUrl)) }
         root.addView(qr, LinearLayout.LayoutParams(260,260))
         root.addView(label("آدرس تلویزیون و دوستان:\n$url",16f))
         root.addView(label("گوشی میزبان نیز دسته بازیکن اول است",15f))
