@@ -95,7 +95,7 @@ class MainActivity : Activity(), RoomServer.Listener {
         quick.addView(tvButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
         quick.addView(joinButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
         hero.addView(quick)
-        tvButton.setOnClickListener { copyText(roomUrl ?: "آدرس شبکه در دسترس نیست") }
+        tvButton.setOnClickListener { copyText(roomUrl?.let { "$it/tv" } ?: "آدرس شبکه در دسترس نیست") }
         joinButton.setOnClickListener { scrollTo(connectSection) }
         root.addView(hero)
 
