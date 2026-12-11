@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
 import android.widget.*
+import android.widget.GridLayout
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import java.net.Inet4Address
@@ -53,11 +54,23 @@ class MainActivity : Activity(), RoomServer.Listener {
         ))
 
         root.addView(label("دستهٔ میزبان (بازیکن اول)", 20f))
-        val pad = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        listOf("◀", "▲", "▼", "▶", "A", "B").forEach { key ->
+        val pad = GridLayout(this).apply {
+            columnCount = 3
+            rowCount = 4
+            alignmentMode = GridLayout.ALIGN_BOUNDS
+            useDefaultMargins = true
+        }
+        val hostKeys = listOf(
+            "LEFT" to "◀", "UP" to "▲", "RIGHT" to "▶",
+            "SELECT" to "SELECT", "DOWN" to "▼", "START" to "START",
+            "X" to "X", "Y" to "Y", "A" to "A", "B" to "B"
+        )
+        hostKeys.forEach { (key, caption) ->
             val button = Button(this).apply {
-                text = key
+                text = caption
+                textSize = if (caption.length > 1) 11f else 20f
                 setOnTouchListener { _, event ->
+                    if (!serverStarted) return@setOnTouchListener true
                     when (event.actionMasked) {
                         MotionEvent.ACTION_DOWN -> server.hostInput(key, true)
                         MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> server.hostInput(key, false)
@@ -65,7 +78,12 @@ class MainActivity : Activity(), RoomServer.Listener {
                     true
                 }
             }
-            pad.addView(button)
+            val params = GridLayout.LayoutParams().apply {
+                width = if (caption.length > 1) 112 else 88
+                height = 68
+                setMargins(4, 4, 4, 4)
+            }
+            pad.addView(button, params)
         }
         root.addView(pad)
         players = label("بازیکنان متصل: 1 (میزبان)", 16f)
