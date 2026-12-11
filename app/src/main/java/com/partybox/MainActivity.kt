@@ -22,7 +22,7 @@ class MainActivity : Activity(), RoomServer.Listener {
     private lateinit var status: TextView
     private lateinit var players: TextView
     private lateinit var server: RoomServer
-    private var serverStarted = false
+    private var serverStarted = false\n    private var lastTouchX = 0f\n    private var lastTouchY = 0f
     private var roomUrl: String? = null
     private lateinit var scroll: ScrollView
     private lateinit var homeSection: View
@@ -72,6 +72,33 @@ class MainActivity : Activity(), RoomServer.Listener {
             dpad.addView(view, GridLayout.LayoutParams().apply { width = dp(62); height = dp(62); setMargins(dp(3), dp(3), dp(3), dp(3)) })
         }
         middle.addView(dpad, LinearLayout.LayoutParams(0, -2, 1f))
+        val touchpad = TextView(this).apply {
+            text = "TOUCHPAD / تاچ‌پد\\n\\nبرای کنترل، لمس و حرکت دهید"
+            gravity = Gravity.CENTER
+            textSize = 14f
+            setTextColor(white)
+            background = rounded(panel2, 26)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnTouchListener { view, event ->
+                val w = view.width.coerceAtLeast(1).toFloat()
+                val h = view.height.coerceAtLeast(1).toFloat()
+                val x = (event.x / w).coerceIn(0f, 1f)
+                val y = (event.y / h).coerceIn(0f, 1f)
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { view.parent.requestDisallowInterceptTouchEvent(true); server.hostTouchpad("start", x, y, 0f, 0f) }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = (event.x - lastTouchX) / w
+                        val dy = (event.y - lastTouchY) / h
+                        server.hostTouchpad("move", x, y, dx, dy)
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> server.hostTouchpad("end", x, y, 0f, 0f)
+                }
+                lastTouchX = event.x
+                lastTouchY = event.y
+                true
+            }
+        }
+        middle.addView(touchpad, LinearLayout.LayoutParams(0, dp(170), 1.65f).apply { setMargins(dp(10), 0, dp(10), 0) })
         val face = GridLayout(this).apply { columnCount = 2; rowCount = 2 }
         listOf("Y", "X", "B", "A").forEach { key ->
             val color = when (key) { "A" -> Color.rgb(25,143,99); "B" -> Color.rgb(181,48,69); "X" -> Color.rgb(45,99,185); else -> Color.rgb(180,119,26) }
