@@ -206,6 +206,14 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
         broadcast(message)
     }
 
+    fun hostTouchpad(phase: String, x: Float, y: Float, dx: Float, dy: Float) {
+        val message = JSONObject().put("type", "input").put("player", "Host")
+            .put("key", "TOUCHPAD").put("pressed", phase != "end")
+            .put("phase", phase).put("x", x.toDouble()).put("y", y.toDouble())
+            .put("dx", dx.toDouble()).put("dy", dy.toDouble()).toString()
+        broadcast(message)
+    }
+
     private fun broadcast(message: String) {
         peers.toList().forEach { peer -> if (peer.isOpen) runCatching { peer.send(message) } }
     }
