@@ -23,19 +23,30 @@ class RoomServer(private val listener: Listener) {
     @Volatile private var stopped = false
 
     private val tvPage = """<!doctype html>
-<html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PartyBox TV</title>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090e1b"><title>PartyBox | TV</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0e1220;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}
-main{width:min(92vw,1000px);padding:32px}h1{font-size:clamp(36px,7vw,72px);margin:0;color:#8db5ff}p{font-size:clamp(18px,3vw,28px);color:#d5def4}
-#players{font-size:22px;margin:24px}#feed{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.pill{background:#26395f;padding:14px 22px;border-radius:18px;font-size:22px}
-</style></head><body><main><h1>PARTYBOX</h1><p>اتاق محلی آماده است</p><div id="players">در انتظار اتصال دسته‌ها…</div><div id="feed"></div></main>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090e1b;color:#f4f7ff;font-family:system-ui,Arial,sans-serif}body{min-height:100vh;background:radial-gradient(ellipse at 75% -10%,#243b64 0,transparent 42%),linear-gradient(145deg,#0b1220,#090e1b 65%)}.wrap{width:min(94vw,1500px);margin:auto;padding:clamp(22px,4vw,58px)}header{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #ffffff16;padding-bottom:24px}.brand{font-size:clamp(22px,3vw,34px);font-weight:950;letter-spacing:3px;color:#a9c8ff}.tag{color:#9aabc8;font-size:clamp(12px,1.3vw,17px)}.status{border:1px solid #344765;background:#18263c;padding:10px 18px;border-radius:30px;color:#ffcf70;font-size:clamp(12px,1.2vw,16px)}.status.ok{color:#7dffbd;border-color:#28664f}.hero{padding:clamp(32px,6vw,82px) 0 34px;max-width:980px}.eyebrow{color:#8fb4ff;font-size:14px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(36px,6vw,76px);line-height:1.15;margin:15px 0}.hero p{color:#aab8d1;font-size:clamp(16px,2vw,23px);line-height:1.8;margin:0;max-width:850px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.stat{background:#17243a;border:1px solid #2a3c59;border-radius:18px;padding:15px 22px;min-width:170px}.stat strong{display:block;font-size:clamp(24px,3vw,34px);color:#fff}.stat span{color:#91a5c5;font-size:13px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:32px 0 16px}.sectionhead h2{font-size:clamp(21px,2.4vw,30px);margin:0}.sectionhead p{color:#8296b8;margin:0;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tile{min-height:170px;border:1px solid #2a3c59;border-radius:22px;background:linear-gradient(145deg,#1b2b45,#111c2f);padding:24px;display:flex;flex-direction:column;justify-content:space-between}.tile .icon{font-size:30px}.tile h3{margin:14px 0 6px;font-size:20px}.tile p{margin:0;color:#91a5c5;font-size:14px;line-height:1.7}.tile.featured{background:linear-gradient(135deg,#203e6b,#17243a);border-color:#45689b}.feed{display:flex;flex-wrap:wrap;gap:10px;min-height:44px}.pill{background:#26395f;border:1px solid #405b83;padding:10px 16px;border-radius:14px;font-size:15px}.empty{color:#8296b8;background:#111c2e;border:1px dashed #344765;padding:20px;border-radius:16px;line-height:1.8}.foot{margin-top:42px;padding-top:18px;border-top:1px solid #ffffff16;color:#647895;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.stat{flex:1}.hero{padding-top:35px}}
+</style></head><body><div class="wrap">
+<header><div><div class="brand">PARTYBOX</div><div class="tag">کنسول بازی گروهی شما</div></div><div id="state" class="status">در حال اتصال به اتاق…</div></header>
+<section class="hero"><div class="eyebrow">TV CONSOLE · LOCAL PARTY</div><h1>شب بازی شروع می‌شود.</h1><p>گوشی‌ها را به دسته تبدیل کنید، بازیکن‌ها را دور هم جمع کنید و بازی را روی صفحهٔ بزرگ تجربه کنید.</p>
+<div class="stats"><div class="stat"><strong id="players">۱</strong><span>بازیکن در اتاق</span></div><div class="stat"><strong>۱۰</strong><span>ظرفیت کل اتاق</span></div><div class="stat"><strong>LAN</strong><span>شبکهٔ محلی</span></div></div></section>
+<div class="sectionhead"><div><h2>منوی اصلی</h2><p>با کنترل تلویزیون یا ریموت بین بخش‌ها حرکت کنید.</p></div></div>
+<section class="grid">
+<article class="tile featured"><div class="icon">🎮</div><div><h3>کتابخانهٔ بازی‌ها</h3><p>محل انتخاب و اجرای بازی‌ها. در این نسخه هنوز بازی‌ای به کتابخانه اضافه نشده است.</p></div></article>
+<article class="tile"><div class="icon">📱</div><div><h3>اتصال بازیکنان</h3><p>QR اتصال روی گوشی میزبان نمایش داده می‌شود. هر گوشی متصل، یک دستهٔ بازی است.</p></div></article>
+<article class="tile"><div class="icon">👥</div><div><h3>بازیکنان اتاق</h3><p id="playerNames">در انتظار پیوستن بازیکنان…</p></div></article>
+</section>
+<div class="sectionhead"><div><h2>فعالیت کنترلرها</h2><p>ورودی‌های اخیر بازیکنان</p></div></div><div id="feed" class="feed"><div class="empty">وقتی بازیکنی دکمه‌ای را فشار دهد، رویداد آن اینجا دیده می‌شود.</div></div>
+<footer class="foot"><span>PARTYBOX · TV DISPLAY</span><span>برای خروج، این صفحه را ببندید.</span></footer>
+</div>
 <script>
+const state=document.getElementById('state'),players=document.getElementById('players'),playerNames=document.getElementById('playerNames'),feed=document.getElementById('feed');
 const ws=new WebSocket('ws://'+location.hostname+':8081');
-const players=document.getElementById('players'),feed=document.getElementById('feed');
-ws.onopen=()=>{players.textContent='اتصال سرور برقرار شد'};
-ws.onclose=()=>{players.textContent='اتصال قطع شد؛ صفحه را تازه‌سازی کنید'};
-ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='players')players.textContent='بازیکنان متصل: '+m.count;
-if(m.type==='input'&&m.pressed){const el=document.createElement('span');el.className='pill';el.textContent=m.player+' : '+m.key;feed.prepend(el);while(feed.children.length>8)feed.lastChild.remove()}}catch(_){}};
+ws.onopen=()=>{state.textContent='● اتاق متصل است';state.classList.add('ok')};
+ws.onclose=()=>{state.textContent='اتصال قطع شد · در حال تلاش مجدد';state.classList.remove('ok');setTimeout(()=>location.reload(),2500)};
+ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='players'){players.textContent=m.count;playerNames.textContent=m.count>1?'بازیکنان به اتاق متصل‌اند.':'فعلاً فقط میزبان در اتاق است.'}
+if(m.type==='input'&&m.pressed){const empty=feed.querySelector('.empty');if(empty)empty.remove();const el=document.createElement('span');el.className='pill';el.textContent=m.player+' · '+m.key;feed.prepend(el);while(feed.children.length>10)feed.lastChild.remove()}}catch(_){}};
 </script></body></html>"""
 
     private val controllerPage = """<!doctype html>
