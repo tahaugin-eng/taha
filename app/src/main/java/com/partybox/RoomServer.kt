@@ -88,9 +88,7 @@ main{width:100%;max-width:1500px;margin:auto;flex:1;min-height:0;display:grid;gr
 .shoulders{grid-column:1/4;grid-row:1;align-self:start;display:flex;justify-content:space-between;gap:2vw;pointer-events:none}
 .key{border:1px solid #425a7d;color:#f8fbff;font-weight:850;box-shadow:inset 0 1px 0 #ffffff20,0 5px 15px #0006;touch-action:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#243650,#14233b);user-select:none}
 .shoulders .key{pointer-events:auto;width:14%;height:clamp(34px,8vh,62px);border-radius:999px;font-size:clamp(14px,2.6vh,22px)}
-.dpad{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:min(23vw,40vh);height:min(23vw,40vh);max-width:350px;max-height:350px;position:relative;margin-top:3vh}
-.dir{position:absolute;background:linear-gradient(145deg,#344967,#1c2a42);border:1px solid #526989;font-size:clamp(22px,5vh,42px);width:35%;height:35%;border-radius:17px}
-.up{top:0;left:32.5%}.down{bottom:0;left:32.5%}.left{left:0;top:32.5%}.right{right:0;top:32.5%}.center{position:absolute;left:34%;top:34%;width:32%;height:32%;background:radial-gradient(circle,#304764,#17243a 70%);border-radius:50%;border:5px solid #263c5c;box-shadow:0 0 0 7px #18263d, inset 0 2px 12px #0009}
+.joystick{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:min(25vw,42vh);height:min(25vw,42vh);max-width:360px;max-height:360px;min-width:150px;min-height:150px;position:relative;margin-top:3vh;border-radius:50%;border:2px solid #526b91;background:radial-gradient(circle at 38% 30%,#293e5e,#142139 68%,#0d1729);box-shadow:0 0 0 8px #17253c,0 18px 38px #0008,inset 0 4px 18px #0009;touch-action:none;user-select:none;overflow:hidden}.joystick:before{content:"";position:absolute;inset:13%;border-radius:50%;border:1px dashed #8ca5ca55;background:radial-gradient(circle,#7895c51a 1px,transparent 2px);background-size:12px 12px;pointer-events:none}.joyRing{position:absolute;inset:26%;border:1px solid #91a9ce35;border-radius:50%;pointer-events:none}.joyKnob{position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 28%,#91b9ff,#426ca8 58%,#203b64);border:2px solid #a8c8ff88;box-shadow:0 9px 20px #0009,inset 0 3px 8px #ffffff55;pointer-events:none;transition:left .16s ease-out,top .16s ease-out,filter .12s}.joystick.active .joyKnob{transition:none;filter:brightness(1.18);box-shadow:0 0 0 7px #79aaff20,0 9px 20px #0009,inset 0 3px 8px #ffffff55}.joyHint{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:#a9bddb;font-size:clamp(10px,1.5vh,13px);font-weight:750;letter-spacing:1px;pointer-events:none}
 .touchArea{grid-column:2;grid-row:1;align-self:center;justify-self:center;width:100%;height:min(48vh,330px);min-height:130px;border-radius:34px;border:3px solid #354968;background:radial-gradient(ellipse at 50% 30%,#202e48,#121d31 75%);box-shadow:0 0 0 5px #111c30,0 0 28px #29466b55,inset 0 2px 16px #0008;position:relative;touch-action:none;overflow:hidden}
 .touchArea:before{content:"";position:absolute;inset:12px;border-radius:22px;background-image:radial-gradient(#7e91ad35 1px,transparent 1.5px);background-size:9px 9px;opacity:.65;pointer-events:none}
 .touchArea:after{content:"";position:absolute;top:15px;left:calc(50% - 24px);width:48px;height:5px;border-radius:9px;background:#62759080;box-shadow:0 8px 0 -1px #62759055;pointer-events:none}
@@ -101,12 +99,12 @@ main{width:100%;max-width:1500px;margin:auto;flex:1;min-height:0;display:grid;gr
 .utility{grid-column:2;grid-row:2;display:flex;justify-content:center;gap:2vw;align-self:end}
 .utility .key{min-width:clamp(90px,12vw,150px);height:clamp(32px,6vh,48px);border-radius:999px;font-size:clamp(11px,1.8vh,16px)}
 .key.down,.key:active{transform:translateY(2px) scale(.97);filter:brightness(1.25);box-shadow:inset 0 3px 8px #0007}
-@media(orientation:portrait){main{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;gap:10px;padding:4px 0}.shoulders{grid-column:1/3;grid-row:1}.dpad{grid-column:1;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.actions{grid-column:2;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.touchArea{grid-column:1/3;grid-row:3;height:15vh;min-height:90px;width:88%}.utility{grid-column:1/3;grid-row:4}.shoulders .key{width:28%;height:38px}}
+@media(orientation:portrait){main{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;gap:10px;padding:4px 0}.shoulders{grid-column:1/3;grid-row:1}.joystick{grid-column:1;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh);min-width:125px;min-height:125px}.actions{grid-column:2;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.touchArea{grid-column:1/3;grid-row:3;height:15vh;min-height:90px;width:88%}.utility{grid-column:1/3;grid-row:4}.shoulders .key{width:28%;height:38px}}
 :root{color-scheme:dark}body{background:radial-gradient(ellipse at 50% -20%,#263d68,transparent 55%),#0b1220}.key{box-shadow:inset 0 1px 0 #ffffff20,0 6px 16px #0007;transition:transform .08s,filter .08s}.key:active,.key.down{transform:translateY(2px) scale(.96);filter:brightness(1.3)}.touchArea{border:2px solid #425a7e;box-shadow:0 0 0 5px #111c30,0 0 30px #547dbb30,inset 0 2px 16px #0008}.nameBox{display:flex;align-items:center;gap:6px}.nameBox input{width:clamp(90px,13vw,150px);background:#111d31;border:1px solid #354b6c;border-radius:10px;padding:8px 10px;color:#fff;font:inherit;font-size:12px}.nameBox button{background:#233a5d;color:#fff;border:1px solid #48648e;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:800}@media(max-width:430px){.nameBox input{width:76px}.nameBox button{padding:7px}}</style></head><body>
 <header class="top"><div class="brand">PARTYBOX</div><div class="nameBox"><input id="playerName" maxlength="20" value="Player" aria-label="نام بازیکن"><button id="saveName">ثبت نام</button></div><div id="state" class="status">در حال اتصال…</div></header>
 <main>
 <div class="shoulders"><button class="key" data-k="L1">L1</button><button class="key" data-k="R1">R1</button></div>
-<div class="dpad"><button class="key dir up" data-k="UP">↑</button><button class="key dir left" data-k="LEFT">←</button><div class="center"></div><button class="key dir right" data-k="RIGHT">→</button><button class="key dir down" data-k="DOWN">↓</button></div>
+<div id="joystick" class="joystick" role="application" aria-label="جویستیک آنالوگ"><div class="joyRing"></div><div id="joyKnob" class="joyKnob"></div><div class="joyHint">ANALOG STICK</div></div>
 <div id="touchpad" class="touchArea"><div class="touchLabel">TOUCHPAD / تاچ‌پد<span class="touchSub">برای کنترل، لمس و حرکت دهید</span></div></div>
 <div class="actions"><button class="key face y" data-k="Y">Y</button><button class="key face x" data-k="X">X</button><button class="key face b" data-k="B">B</button><button class="key face a" data-k="A">A</button></div>
 <div class="utility"><button class="key" data-k="SELECT">SELECT</button><button class="key" data-k="START">START</button></div>
@@ -119,6 +117,13 @@ function hello(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'hello',r
 document.getElementById('saveName').addEventListener('click',hello);
 function connect(){if(ws&&(ws.readyState===0||ws.readyState===1))return;ws=new WebSocket('ws://'+location.hostname+':8081');ws.onopen=()=>{state.textContent='● متصل';hello()};ws.onclose=()=>{state.textContent='اتصال مجدد…';releaseAll();ws=null;clearTimeout(retry);retry=setTimeout(connect,1200)};ws.onerror=()=>state.textContent='خطای اتصال'}
 document.querySelectorAll('[data-k]').forEach(btn=>{const key=btn.dataset.k;btn.addEventListener('pointerdown',e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}if(!held.has(key)){held.add(key);btn.classList.add('down');send(key,true);if(navigator.vibrate)navigator.vibrate(10)}});const up=()=>{if(held.has(key)){held.delete(key);btn.classList.remove('down');send(key,false)}};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up))});
+const stick=document.getElementById('joystick'),knob=document.getElementById('joyKnob');let stickPointer=null,joyX=0,joyY=0;
+function joystickPoint(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,radius=Math.max(1,Math.min(r.width,r.height)*.34),len=Math.hypot(dx,dy),scale=len>radius?radius/len:1,px=dx*scale,py=dy*scale;joyX=Math.max(-1,Math.min(1,px/radius));joyY=Math.max(-1,Math.min(1,py/radius));knob.style.left=(50+px/r.width*100)+'%';knob.style.top=(50+py/r.height*100)+'%';return {x:Number(joyX.toFixed(3)),y:Number((-joyY).toFixed(3))}}
+function resetJoystick(){knob.style.left='50%';knob.style.top='50%';stick.classList.remove('active');joyX=0;joyY=0}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();if(stickPointer!==null)return;stickPointer=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}stick.classList.add('active');const p=joystickPoint(e);send('JOYSTICK',true,{x:p.x,y:p.y,phase:'start'});if(navigator.vibrate)navigator.vibrate(8)});
+stick.addEventListener('pointermove',e=>{if(stickPointer!==e.pointerId)return;e.preventDefault();const p=joystickPoint(e);send('JOYSTICK',true,{x:p.x,y:p.y,phase:'move'})});
+function endJoystick(e){if(stickPointer!==e.pointerId)return;send('JOYSTICK',false,{x:0,y:0,phase:'end'});stickPointer=null;resetJoystick()}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,endJoystick));
 const pad=document.getElementById('touchpad');let padPointer=null,lastX=0,lastY=0;
 pad.addEventListener('pointerdown',e=>{e.preventDefault();padPointer=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch(_){}const r=pad.getBoundingClientRect();lastX=(e.clientX-r.left)/r.width;lastY=(e.clientY-r.top)/r.height;send('TOUCHPAD',true,{phase:'start',x:lastX,y:lastY,dx:0,dy:0})});
 pad.addEventListener('pointermove',e=>{if(padPointer!==e.pointerId)return;e.preventDefault();const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,dx=x-lastX,dy=y-lastY;lastX=x;lastY=y;send('TOUCHPAD',true,{phase:'move',x,y,dx,dy})});
@@ -209,7 +214,7 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
                     "input" -> {
                         if (roles[conn] != "controller") return
                         val key = packet.optString("key").take(12)
-                        if (key !in setOf("UP", "DOWN", "LEFT", "RIGHT", "A", "B", "X", "Y", "L1", "R1", "START", "SELECT", "TOUCHPAD")) return
+                        if (key !in setOf("UP", "DOWN", "LEFT", "RIGHT", "A", "B", "X", "Y", "L1", "R1", "START", "SELECT", "TOUCHPAD", "JOYSTICK")) return
                         val output = JSONObject()
                             .put("type", "input")
                             .put("player", names[conn] ?: "Player")
@@ -221,6 +226,10 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
                                 .put("y", packet.optDouble("y", 0.0))
                                 .put("dx", packet.optDouble("dx", 0.0))
                                 .put("dy", packet.optDouble("dy", 0.0))
+                        } else if (key == "JOYSTICK") {
+                            output.put("phase", packet.optString("phase", "move"))
+                                .put("x", packet.optDouble("x", 0.0).coerceIn(-1.0, 1.0))
+                                .put("y", packet.optDouble("y", 0.0).coerceIn(-1.0, 1.0))
                         }
                         broadcast(output.toString())
                     }
