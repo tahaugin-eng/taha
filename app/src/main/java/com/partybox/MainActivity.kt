@@ -73,7 +73,7 @@ class MainActivity : Activity(), RoomServer.Listener {
         }
         middle.addView(dpad, LinearLayout.LayoutParams(0, -2, 1f))
         val touchpad = TextView(this).apply {
-            text = "TOUCHPAD / تاچ‌پد\\n\\nبرای کنترل، لمس و حرکت دهید"
+            text = "TOUCHPAD / تاچ‌پد\n\\nبرای کنترل، لمس و حرکت دهید"
             gravity = Gravity.CENTER
             textSize = 14f
             setTextColor(white)
