@@ -20,6 +20,7 @@ class RoomServer(private val listener: Listener) {
 
     private val peers = ConcurrentHashMap.newKeySet<WebSocket>()
     private val names = ConcurrentHashMap<WebSocket, String>()
+    private val roles = ConcurrentHashMap<WebSocket, String>()
     @Volatile private var stopped = false
 
     private val tvPage = """<!doctype html>
@@ -114,19 +115,16 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
 
     private val socket = object : WebSocketServer(InetSocketAddress("0.0.0.0", 8081)) {
         override fun onOpen(conn: WebSocket, handshake: ClientHandshake) {
-            if (peers.size >= MAX_TOTAL_PLAYERS - 1) {
-                conn.close(1008, "Room is full")
-                return
-            }
             peers.add(conn)
-            names[conn] = "Player ${peers.size + 1}"
-            sendCount()
+            names[conn] = "Player"
+            roles[conn] = "pending"
             conn.send(JSONObject().put("type", "welcome").toString())
         }
 
         override fun onClose(conn: WebSocket, code: Int, reason: String, remote: Boolean) {
             peers.remove(conn)
             names.remove(conn)
+            roles.remove(conn)
             sendCount()
         }
 
@@ -135,10 +133,18 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
                 val packet = JSONObject(message)
                 when (packet.optString("type")) {
                     "hello" -> {
+                        val role = packet.optString("role", "controller")
+                        if (role == "controller" && roles[conn] != "controller" && roles.values.count { it == "controller" } >= MAX_TOTAL_PLAYERS - 1) {
+                            conn.close(1008, "Room is full")
+                            return
+                        }
+                        roles[conn] = if (role == "tv") "tv" else "controller"
                         names[conn] = packet.optString("player", "Player").trim().take(20).ifBlank { "Player" }
+                        sendCount()
                         conn.send(JSONObject().put("type", "hello").toString())
                     }
                     "input" -> {
+                        if (roles[conn] != "controller") return
                         val key = packet.optString("key").take(12)
                         if (key !in setOf("UP", "DOWN", "LEFT", "RIGHT", "A", "B", "X", "Y", "L1", "R1", "START", "SELECT")) return
                         val output = JSONObject()
@@ -183,7 +189,7 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
     }
 
     private fun sendCount() {
-        val count = peers.size + 1
+        val count = roles.values.count { it == "controller" } + 1
         broadcast(JSONObject().put("type", "players").put("count", count).toString())
         listener.onCount(count)
     }
