@@ -1,5 +1,48 @@
-<!doctype html><html lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PartyBox Controller</title>
-<style>body{background:#10172a;color:white;font:20px Arial;text-align:center;padding:16px}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:24px auto}.key{padding:28px 8px;background:#29416e;color:white;border:0;border-radius:18px;font-size:24px;touch-action:none}input{font-size:18px;padding:10px}</style>
-<h1>دسته PartyBox</h1><input id="name" value="Player" placeholder="نام بازیکن"><p id="status">در حال اتصال…</p>
-<div class="pad"><button class="key" data-k="▲">▲</button><button class="key" data-k="A">A</button><button class="key" data-k="B">B</button><button class="key" data-k="◀">◀</button><button class="key" data-k="▼">▼</button><button class="key" data-k="▶">▶</button><button class="key" data-k="START">START</button></div>
-<script>let ws;const s=document.getElementById('status');function connect(){ws=new WebSocket('ws://'+location.hostname+':8081');ws.onopen=()=>s.textContent='متصل';ws.onclose=()=>{s.textContent='اتصال قطع شد؛ تلاش مجدد';setTimeout(connect,1500)}}connect();document.querySelectorAll('button').forEach(b=>{let send=p=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'input',player:document.getElementById('name').value,key:b.dataset.k,pressed:p}))};b.onpointerdown=e=>{e.preventDefault();send(true)};['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,()=>send(false)))})</script></html>
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#080e1c"><title>PartyBox Controller</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e1c;color:#f5f7fc;font-family:system-ui,Arial;touch-action:none;user-select:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 2.2vw env(safe-area-inset-bottom);min-height:100dvh}
+.top{height:clamp(34px,7vh,54px);display:flex;align-items:center;justify-content:space-between;flex:none}.brand{font-weight:900;letter-spacing:1px;font-size:clamp(14px,2.2vh,20px);color:#f5f7fc}.status{font-size:clamp(10px,1.6vh,13px);color:#aebbd0}
+main{width:100%;max-width:1500px;margin:auto;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.65fr 1fr;grid-template-rows:1fr auto;align-items:center;gap:1.2vw 2vw;padding:1vh 0}
+.shoulders{grid-column:1/4;grid-row:1;align-self:start;display:flex;justify-content:space-between;gap:2vw;pointer-events:none}
+.key{border:1px solid #425a7d;color:#f8fbff;font-weight:850;box-shadow:inset 0 1px 0 #ffffff20,0 5px 15px #0006;touch-action:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#243650,#14233b);user-select:none}
+.shoulders .key{pointer-events:auto;width:14%;height:clamp(34px,8vh,62px);border-radius:999px;font-size:clamp(14px,2.6vh,22px)}
+.dpad{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:min(23vw,40vh);height:min(23vw,40vh);max-width:350px;max-height:350px;position:relative;margin-top:3vh}
+.dir{position:absolute;background:linear-gradient(145deg,#344967,#1c2a42);border:1px solid #526989;font-size:clamp(22px,5vh,42px);width:35%;height:35%;border-radius:17px}
+.up{top:0;left:32.5%}.down{bottom:0;left:32.5%}.left{left:0;top:32.5%}.right{right:0;top:32.5%}.center{position:absolute;left:34%;top:34%;width:32%;height:32%;background:radial-gradient(circle,#304764,#17243a 70%);border-radius:50%;border:5px solid #263c5c;box-shadow:0 0 0 7px #18263d, inset 0 2px 12px #0009}
+.touchArea{grid-column:2;grid-row:1;align-self:center;justify-self:center;width:100%;height:min(48vh,330px);min-height:130px;border-radius:34px;border:3px solid #354968;background:radial-gradient(ellipse at 50% 30%,#202e48,#121d31 75%);box-shadow:0 0 0 5px #111c30,0 0 28px #29466b55,inset 0 2px 16px #0008;position:relative;touch-action:none;overflow:hidden}
+.touchArea:before{content:"";position:absolute;inset:12px;border-radius:22px;background-image:radial-gradient(#7e91ad35 1px,transparent 1.5px);background-size:9px 9px;opacity:.65;pointer-events:none}
+.touchArea:after{content:"";position:absolute;top:15px;left:calc(50% - 24px);width:48px;height:5px;border-radius:9px;background:#62759080;box-shadow:0 8px 0 -1px #62759055;pointer-events:none}
+.touchLabel{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:clamp(11px,1.8vh,15px);font-weight:800;color:#dce7f8;pointer-events:none}.touchSub{display:block;font-weight:400;color:#9eacc2;margin-top:4px}
+.actions{grid-column:3;grid-row:1;align-self:center;justify-self:center;width:min(23vw,40vh);height:min(23vw,40vh);max-width:350px;max-height:350px;position:relative;margin-top:3vh}
+.face{position:absolute;width:37%;height:37%;border-radius:28%;font-size:clamp(20px,5vh,42px);border:2px solid #ffffff30}
+.y{top:0;left:31.5%;background:#c7830d}.x{left:0;top:31.5%;background:#2863c6}.b{right:0;top:31.5%;background:#c51f3d}.a{bottom:0;left:31.5%;background:#07895e}
+.utility{grid-column:2;grid-row:2;display:flex;justify-content:center;gap:2vw;align-self:end}
+.utility .key{min-width:clamp(90px,12vw,150px);height:clamp(32px,6vh,48px);border-radius:999px;font-size:clamp(11px,1.8vh,16px)}
+.key.down,.key:active{transform:translateY(2px) scale(.97);filter:brightness(1.25);box-shadow:inset 0 3px 8px #0007}
+@media(orientation:portrait){main{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;gap:10px;padding:4px 0}.shoulders{grid-column:1/3;grid-row:1}.dpad{grid-column:1;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.actions{grid-column:2;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.touchArea{grid-column:1/3;grid-row:3;height:15vh;min-height:90px;width:88%}.utility{grid-column:1/3;grid-row:4}.shoulders .key{width:28%;height:38px}}
+:root{color-scheme:dark}body{background:radial-gradient(ellipse at 50% -20%,#263d68,transparent 55%),#0b1220}.key{box-shadow:inset 0 1px 0 #ffffff20,0 6px 16px #0007;transition:transform .08s,filter .08s}.key:active,.key.down{transform:translateY(2px) scale(.96);filter:brightness(1.3)}.touchArea{border:2px solid #425a7e;box-shadow:0 0 0 5px #111c30,0 0 30px #547dbb30,inset 0 2px 16px #0008}</style></head><body>
+<header class="top"><div class="brand">PARTYBOX</div><div class="nameBox"><input id="playerName" maxlength="20" value="Player" aria-label="نام بازیکن"><button id="saveName">ثبت نام</button></div><div id="state" class="status">در حال اتصال…</div></header>
+<main>
+<div class="shoulders"><button class="key" data-k="L1">L1</button><button class="key" data-k="R1">R1</button></div>
+<div class="dpad"><button class="key dir up" data-k="UP">↑</button><button class="key dir left" data-k="LEFT">←</button><div class="center"></div><button class="key dir right" data-k="RIGHT">→</button><button class="key dir down" data-k="DOWN">↓</button></div>
+<div id="touchpad" class="touchArea"><div class="touchLabel">TOUCHPAD / تاچ‌پد<span class="touchSub">برای کنترل، لمس و حرکت دهید</span></div></div>
+<div class="actions"><button class="key face y" data-k="Y">Y</button><button class="key face x" data-k="X">X</button><button class="key face b" data-k="B">B</button><button class="key face a" data-k="A">A</button></div>
+<div class="utility"><button class="key" data-k="SELECT">SELECT</button><button class="key" data-k="START">START</button></div>
+</main>
+<script>
+const state=document.getElementById('state');let ws=null,retry=null,held=new Set();
+function send(key,pressed,extra={}){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'input',key,pressed,...extra}));}
+function releaseAll(){for(const k of held)send(k,false);held.clear();document.querySelectorAll('.key.down').forEach(b=>b.classList.remove('down'))}
+function hello(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'hello',role:'controller',player:document.getElementById('playerName').value.trim()||'Player'}))}
+document.getElementById('saveName').addEventListener('click',hello);
+function connect(){if(ws&&(ws.readyState===0||ws.readyState===1))return;ws=new WebSocket('ws://'+location.hostname+':8081');ws.onopen=()=>{state.textContent='● متصل';hello()};ws.onclose=()=>{state.textContent='اتصال مجدد…';releaseAll();ws=null;clearTimeout(retry);retry=setTimeout(connect,1200)};ws.onerror=()=>state.textContent='خطای اتصال'}
+document.querySelectorAll('[data-k]').forEach(btn=>{const key=btn.dataset.k;btn.addEventListener('pointerdown',e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}if(!held.has(key)){held.add(key);btn.classList.add('down');send(key,true);if(navigator.vibrate)navigator.vibrate(10)}});const up=()=>{if(held.has(key)){held.delete(key);btn.classList.remove('down');send(key,false)}};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up))});
+const pad=document.getElementById('touchpad');let padPointer=null,lastX=0,lastY=0;
+pad.addEventListener('pointerdown',e=>{e.preventDefault();padPointer=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch(_){}const r=pad.getBoundingClientRect();lastX=(e.clientX-r.left)/r.width;lastY=(e.clientY-r.top)/r.height;send('TOUCHPAD',true,{phase:'start',x:lastX,y:lastY,dx:0,dy:0})});
+pad.addEventListener('pointermove',e=>{if(padPointer!==e.pointerId)return;e.preventDefault();const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,dx=x-lastX,dy=y-lastY;lastX=x;lastY=y;send('TOUCHPAD',true,{phase:'move',x,y,dx,dy})});
+function endPad(e){if(padPointer!==e.pointerId)return;send('TOUCHPAD',false,{phase:'end',x:lastX,y:lastY,dx:0,dy:0});padPointer=null}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,endPad));
+window.addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});connect();
+</script></body></html>
