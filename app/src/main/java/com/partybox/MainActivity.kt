@@ -3,9 +3,12 @@ package com.partybox
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.widget.*
 import android.widget.GridLayout
 import com.google.zxing.BarcodeFormat
@@ -18,86 +21,237 @@ class MainActivity : Activity(), RoomServer.Listener {
     private lateinit var players: TextView
     private lateinit var server: RoomServer
     private var serverStarted = false
+    private var roomUrl: String? = null
+    private lateinit var scroll: ScrollView
+    private lateinit var homeSection: View
+    private lateinit var connectSection: View
+    private lateinit var gamepadSection: View
+
+    private val bg = Color.rgb(10, 15, 28)
+    private val panel = Color.rgb(20, 29, 48)
+    private val panel2 = Color.rgb(27, 39, 62)
+    private val blue = Color.rgb(91, 145, 255)
+    private val white = Color.rgb(244, 247, 255)
+    private val muted = Color.rgb(151, 166, 193)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        buildDashboard()
+        startRoom()
+    }
+
+    private fun buildDashboard() {
+        scroll = ScrollView(this).apply { setBackgroundColor(bg); clipToPadding = false }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(24, 24, 24, 24)
-            setBackgroundColor(Color.rgb(14, 18, 32))
+            setPadding(dp(20), dp(18), dp(20), dp(28))
         }
-        fun label(value: String, size: Float) = TextView(this).apply {
-            text = value
-            textSize = size
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setPadding(8, 10, 8, 10)
+        scroll.addView(root)
+        setContentView(scroll)
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
+        val brand = TextView(this).apply {
+            text = "PARTYBOX"
+            textSize = 25f
+            letterSpacing = .12f
+            setTextColor(white)
+            setTypeface(null, Typeface.BOLD)
+        }
+        header.addView(brand, LinearLayout.LayoutParams(0, dp(44), 1f))
+        status = TextView(this).apply {
+            text = "●  در حال آماده‌سازی"
+            textSize = 12f
+            setTextColor(Color.rgb(255, 207, 112))
+            background = rounded(panel2, 22)
+            setPadding(dp(12), dp(9), dp(12), dp(9))
+        }
+        header.addView(status)
+        root.addView(header)
 
-        root.addView(label("PARTYBOX", 30f))
-        root.addView(label("میزبان بازی محلی", 18f))
-        status = label("در حال راه‌اندازی…", 16f)
-        root.addView(status)
+        val subtitle = text("کنسول بازی گروهی در شبکهٔ محلی", 14f, muted)
+        subtitle.setPadding(0, 0, 0, dp(18))
+        root.addView(subtitle)
 
+        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = rounded(panel, 18); setPadding(dp(5), dp(5), dp(5), dp(5)) }
+        val navHome = navButton("خانه")
+        val navConnect = navButton("اتصال بازیکنان")
+        val navPad = navButton("دستهٔ میزبان")
+        listOf(navHome, navConnect, navPad).forEach { nav.addView(it, LinearLayout.LayoutParams(0, dp(42), 1f).apply { setMargins(dp(2), 0, dp(2), 0) }) }
+        root.addView(nav)
+        navHome.setOnClickListener { scrollTo(homeSection) }
+        navConnect.setOnClickListener { scrollTo(connectSection) }
+        navPad.setOnClickListener { scrollTo(gamepadSection) }
+
+        homeSection = section(root)
+        val hero = card()
+        hero.addView(text("سلام! آمادهٔ بازی هستید؟", 22f, white, true))
+        hero.addView(text("گوشی شما میزبان اتاق است؛ تلویزیون بازی را نمایش می‌دهد و موبایل دوستان به دسته تبدیل می‌شود.", 14f, muted).apply { setPadding(0, dp(8), 0, dp(14)) })
+        val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val tvButton = actionButton("نمای تلویزیون", blue)
+        val joinButton = actionButton("دعوت بازیکن", Color.rgb(40, 57, 86))
+        quick.addView(tvButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
+        quick.addView(joinButton, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
+        hero.addView(quick)
+        tvButton.setOnClickListener { copyText(roomUrl ?: "آدرس شبکه در دسترس نیست") }
+        joinButton.setOnClickListener { scrollTo(connectSection) }
+        root.addView(hero)
+
+        connectSection = section(root)
+        root.addView(sectionTitle("اتصال به اتاق", "دوست‌ها با اسکن QR به‌عنوان بازیکن وارد شوند"))
+        val connectCard = card()
+        val qr = ImageView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        }
         val ip = findLocalIp()
-        val baseUrl = ip?.let { "http://$it:8080" }
-        val qr = ImageView(this)
-        if (baseUrl != null) {
-            qr.setImageBitmap(qrBitmap("$baseUrl/controller"))
-        }
-        root.addView(qr, LinearLayout.LayoutParams(260, 260))
-        root.addView(label(
-            if (baseUrl == null) "شبکه پیدا نشد؛ هات‌اسپات را روشن کنید و دوباره برنامه را باز کنید."
-            else "آدرس تلویزیون:\n$baseUrl\nQR برای اتصال دسته دوستان است.",
-            16f
-        ))
+        roomUrl = ip?.let { "http://$it:8080" }
+        if (roomUrl != null) qr.setImageBitmap(qrBitmap("$roomUrl/controller"))
+        connectCard.addView(qr, LinearLayout.LayoutParams(dp(190), dp(190)).apply { gravity = Gravity.CENTER; bottomMargin = dp(12) })
+        connectCard.addView(text("اسکن کنید تا گوشی به دسته تبدیل شود", 15f, white, true).apply { gravity = Gravity.CENTER })
+        connectCard.addView(text(roomUrl?.let { "آدرس تلویزیون: $it" } ?: "شبکه پیدا نشد؛ هات‌اسپات یا Wi‑Fi را بررسی کنید.", 13f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(12)) })
+        val copy = actionButton("کپی آدرس تلویزیون", Color.rgb(40, 57, 86))
+        connectCard.addView(copy, LinearLayout.LayoutParams(-1, dp(44)))
+        copy.setOnClickListener { copyText(roomUrl ?: "آدرس شبکه در دسترس نیست") }
+        root.addView(connectCard)
 
-        root.addView(label("دستهٔ میزبان (بازیکن اول)", 20f))
-        val pad = GridLayout(this).apply {
-            columnCount = 3
-            rowCount = 4
-            alignmentMode = GridLayout.ALIGN_BOUNDS
-            useDefaultMargins = true
-        }
-        val hostKeys = listOf(
-            "LEFT" to "◀", "UP" to "▲", "RIGHT" to "▶",
-            "SELECT" to "SELECT", "DOWN" to "▼", "START" to "START",
-            "X" to "X", "Y" to "Y", "A" to "A", "B" to "B"
-        )
-        hostKeys.forEach { (key, caption) ->
-            val button = Button(this).apply {
-                text = caption
-                textSize = if (caption.length > 1) 11f else 20f
-                setOnTouchListener { _, event ->
-                    if (!serverStarted) return@setOnTouchListener true
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> server.hostInput(key, true)
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> server.hostInput(key, false)
-                    }
-                    true
-                }
-            }
-            val params = GridLayout.LayoutParams().apply {
-                width = if (caption.length > 1) 112 else 88
-                height = 68
-                setMargins(4, 4, 4, 4)
-            }
-            pad.addView(button, params)
-        }
-        root.addView(pad)
-        players = label("بازیکنان متصل: 1 (میزبان)", 16f)
-        root.addView(players)
-        setContentView(ScrollView(this).apply { addView(root) })
+        connectCard.addView(text("حداکثر ۱۰ بازیکن با احتساب میزبان", 12f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
+        players = text("بازیکنان متصل: ۱ (میزبان)", 15f, Color.rgb(125, 255, 189), true)
+        val playerCard = card()
+        playerCard.addView(players)
+        root.addView(playerCard)
 
+        gamepadSection = section(root)
+        root.addView(sectionTitle("دستهٔ میزبان", "کنترلر لمسی برای بازیکن اول"))
+        val padCard = card()
+        val shoulders = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        shoulders.addView(gameKey("L1", "L1"), LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(8) })
+        shoulders.addView(gameKey("R1", "R1"), LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(8) })
+        padCard.addView(shoulders)
+        val decks = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(12)) }
+        val dpad = GridLayout(this).apply { columnCount = 3; rowCount = 3; useDefaultMargins = true }
+        val dirs = listOf(" " to "", "▲" to "UP", " " to "", "◀" to "LEFT", "●" to "", "▶" to "RIGHT", " " to "", "▼" to "DOWN", " " to "")
+        dirs.forEach { (caption, key) ->
+            val b = if (key.isEmpty()) TextView(this) else gameKey(caption, key)
+            val lp = GridLayout.LayoutParams().apply { width = dp(54); height = dp(54); setMargins(dp(2), dp(2), dp(2), dp(2)) }
+            dpad.addView(b, lp)
+        }
+        decks.addView(dpad)
+        val faces = GridLayout(this).apply { columnCount = 2; rowCount = 2; useDefaultMargins = true }
+        listOf("Y", "X", "B", "A").forEach { key ->
+            val b = gameKey(key, key).apply {
+                background = rounded(when (key) { "A" -> Color.rgb(25, 143, 99); "B" -> Color.rgb(181, 48, 69); "X" -> Color.rgb(45, 99, 185); else -> Color.rgb(180, 119, 26) }, 28)
+                textSize = 20f
+            }
+            faces.addView(b, GridLayout.LayoutParams().apply { width = dp(56); height = dp(56); setMargins(dp(3), dp(3), dp(3), dp(3)) })
+        }
+        decks.addView(faces)
+        padCard.addView(decks)
+        val utility = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        utility.addView(gameKey("SELECT", "SELECT"), LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(6) })
+        utility.addView(gameKey("START", "START"), LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginStart = dp(6) })
+        padCard.addView(utility)
+        root.addView(padCard)
+
+        root.addView(text("PartyBox  •  بازی گروهی در شبکهٔ محلی", 11f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(22), 0, 0) })
+    }
+
+    private fun section(parent: LinearLayout): View {
+        val anchor = View(this)
+        parent.addView(anchor, LinearLayout.LayoutParams(1, dp(12)))
+        return anchor
+    }
+
+    private fun sectionTitle(title: String, description: String): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(2), dp(14), dp(2), dp(8)) }
+        box.addView(text(title, 19f, white, true))
+        box.addView(text(description, 12f, muted).apply { setPadding(0, dp(4), 0, 0) })
+        return box
+    }
+
+    private fun card(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = rounded(panel, 22)
+        setPadding(dp(16), dp(16), dp(16), dp(16))
+        elevation = dp(2).toFloat()
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+        text = value
+        textSize = size
+        setTextColor(color)
+        if (bold) setTypeface(null, Typeface.BOLD)
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    private fun navButton(label: String) = TextView(this).apply {
+        text = label
+        textSize = 12f
+        gravity = Gravity.CENTER
+        setTextColor(white)
+        background = rounded(panel2, 14)
+        setPadding(dp(5), 0, dp(5), 0)
+    }
+
+    private fun actionButton(label: String, color: Int) = TextView(this).apply {
+        text = label
+        textSize = 13f
+        gravity = Gravity.CENTER
+        setTextColor(white)
+        typeface = Typeface.DEFAULT_BOLD
+        background = rounded(color, 14)
+        isClickable = true
+        isFocusable = true
+    }
+
+    private fun gameKey(caption: String, key: String) = Button(this).apply {
+        text = caption
+        textSize = if (caption.length > 1) 11f else 18f
+        setTextColor(white)
+        isAllCaps = false
+        background = rounded(panel2, 16)
+        setPadding(0, 0, 0, 0)
+        setOnTouchListener { _, event ->
+            if (!serverStarted) return@setOnTouchListener true
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> server.hostInput(key, true)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> server.hostInput(key, false)
+            }
+            true
+        }
+    }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun scrollTo(view: View) {
+        scroll.post { scroll.smoothScrollTo(0, view.top) }
+    }
+
+    private fun copyText(value: String) {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PartyBox address", value))
+        Toast.makeText(this, "آدرس کپی شد", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun startRoom() {
         try {
             server = RoomServer(this)
             server.start()
             serverStarted = true
-            status.text = "سرور فعال است"
+            status.text = "●  اتاق فعال است"
+            status.setTextColor(Color.rgb(125, 255, 189))
         } catch (error: Exception) {
-            status.text = "خطا در راه‌اندازی سرور: ${error.localizedMessage ?: error.javaClass.simpleName}"
-            if (::server.isInitialized) server.stop()
+            status.text = "●  خطا در راه‌اندازی"
+            status.setTextColor(Color.rgb(255, 125, 135))
+            Toast.makeText(this, error.localizedMessage ?: "Server error", Toast.LENGTH_LONG).show()
         }
     }
 
