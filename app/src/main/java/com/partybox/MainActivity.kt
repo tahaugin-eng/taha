@@ -305,11 +305,15 @@ class MainActivity : Activity(), RoomServer.Listener {
             server = RoomServer(this)
             server.start()
             serverStarted = true
-            status.text = "●  اتاق فعال است"
-            status.setTextColor(Color.rgb(125, 255, 189))
+            if (::status.isInitialized) {
+                status.text = "●  اتاق فعال است"
+                status.setTextColor(Color.rgb(125, 255, 189))
+            }
         } catch (error: Exception) {
-            status.text = "●  خطا در راه‌اندازی"
-            status.setTextColor(Color.rgb(255, 125, 135))
+            if (::status.isInitialized) {
+                status.text = "●  خطا در راه‌اندازی"
+                status.setTextColor(Color.rgb(255, 125, 135))
+            }
             Toast.makeText(this, error.localizedMessage ?: "Server error", Toast.LENGTH_LONG).show()
         }
     }
