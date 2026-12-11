@@ -31,16 +31,18 @@ class MainActivity : Activity(), RoomServer.Listener {
     private lateinit var connectSection: View
     private lateinit var gamepadSection: View
 
-    private val bg = Color.rgb(10, 15, 28)
-    private val panel = Color.rgb(20, 29, 48)
-    private val panel2 = Color.rgb(27, 39, 62)
-    private val blue = Color.rgb(91, 145, 255)
+    private val bg = Color.rgb(11, 18, 32)
+    private val panel = Color.rgb(17, 28, 48)
+    private val panel2 = Color.rgb(23, 36, 59)
+    private val blue = Color.rgb(108, 156, 255)
     private val white = Color.rgb(244, 247, 255)
-    private val muted = Color.rgb(151, 166, 193)
+    private val muted = Color.rgb(158, 175, 202)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
         renderForOrientation()
         startRoom()
     }
@@ -143,8 +145,8 @@ class MainActivity : Activity(), RoomServer.Listener {
         }
         val brand = TextView(this).apply {
             text = "PARTYBOX"
-            textSize = 25f
-            letterSpacing = .12f
+            textSize = 27f
+            letterSpacing = .16f
             setTextColor(white)
             setTypeface(null, Typeface.BOLD)
         }
@@ -262,9 +264,9 @@ class MainActivity : Activity(), RoomServer.Listener {
 
     private fun card(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = rounded(panel, 22)
-        setPadding(dp(16), dp(16), dp(16), dp(16))
-        elevation = dp(2).toFloat()
+        background = rounded(panel, 24)
+        setPadding(dp(18), dp(18), dp(18), dp(18))
+        elevation = dp(5).toFloat()
     }
 
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
