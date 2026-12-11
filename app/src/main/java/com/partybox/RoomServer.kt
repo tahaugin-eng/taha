@@ -6,6 +6,8 @@ import org.java_websocket.handshake.ClientHandshake
 import org.java_websocket.server.WebSocketServer
 import org.json.JSONObject
 import java.net.InetSocketAddress
+import java.net.Inet4Address
+import java.net.NetworkInterface
 import java.util.concurrent.ConcurrentHashMap
 
 class RoomServer(private val listener: Listener) {
@@ -28,10 +30,16 @@ class RoomServer(private val listener: Listener) {
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090e1b;color:#f4f7ff;font-family:system-ui,Arial,sans-serif}body{min-height:100vh;background:radial-gradient(ellipse at 75% -10%,#243b64 0,transparent 42%),linear-gradient(145deg,#0b1220,#090e1b 65%)}.wrap{width:min(94vw,1500px);margin:auto;padding:clamp(22px,4vw,58px)}header{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #ffffff16;padding-bottom:24px}.brand{font-size:clamp(22px,3vw,34px);font-weight:950;letter-spacing:3px;color:#a9c8ff}.tag{color:#9aabc8;font-size:clamp(12px,1.3vw,17px)}.status{border:1px solid #344765;background:#18263c;padding:10px 18px;border-radius:30px;color:#ffcf70;font-size:clamp(12px,1.2vw,16px)}.status.ok{color:#7dffbd;border-color:#28664f}.hero{padding:clamp(32px,6vw,82px) 0 34px;max-width:980px}.eyebrow{color:#8fb4ff;font-size:14px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(36px,6vw,76px);line-height:1.15;margin:15px 0}.hero p{color:#aab8d1;font-size:clamp(16px,2vw,23px);line-height:1.8;margin:0;max-width:850px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.stat{background:#17243a;border:1px solid #2a3c59;border-radius:18px;padding:15px 22px;min-width:170px}.stat strong{display:block;font-size:clamp(24px,3vw,34px);color:#fff}.stat span{color:#91a5c5;font-size:13px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:32px 0 16px}.sectionhead h2{font-size:clamp(21px,2.4vw,30px);margin:0}.sectionhead p{color:#8296b8;margin:0;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tile{min-height:170px;border:1px solid #2a3c59;border-radius:22px;background:linear-gradient(145deg,#1b2b45,#111c2f);padding:24px;display:flex;flex-direction:column;justify-content:space-between}.tile .icon{font-size:30px}.tile h3{margin:14px 0 6px;font-size:20px}.tile p{margin:0;color:#91a5c5;font-size:14px;line-height:1.7}.tile.featured{background:linear-gradient(135deg,#203e6b,#17243a);border-color:#45689b}.feed{display:flex;flex-wrap:wrap;gap:10px;min-height:44px}.pill{background:#26395f;border:1px solid #405b83;padding:10px 16px;border-radius:14px;font-size:15px}.empty{color:#8296b8;background:#111c2e;border:1px dashed #344765;padding:20px;border-radius:16px;line-height:1.8}.games .game{cursor:pointer;text-align:right;color:#f4f7ff;font:inherit}.games .game:focus{outline:3px solid #8fb4ff}.games .game:nth-child(2){background:linear-gradient(145deg,#50305d,#1c203c)}.games .game:nth-child(3){background:linear-gradient(145deg,#15534f,#122a39)}#gamePanel{gap:12px}.foot{margin-top:42px;padding-top:18px;border-top:1px solid #ffffff16;color:#647895;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:850px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.stat{flex:1}.hero{padding-top:35px}}
+
+:root{--pb-glow:#789fff}.wrap{width:min(94vw,1600px);padding:clamp(24px,3vw,52px)}body{background:radial-gradient(ellipse at 12% 0%,#243b694d,transparent 34%),radial-gradient(ellipse at 90% 15%,#5940a52b,transparent 30%),linear-gradient(145deg,#0b1220,#0d1526 55%,#090f1c)}
+.brand{letter-spacing:2px;color:#dce8ff}.hero{max-width:none;padding:clamp(28px,4vw,56px) 0 24px}.hero h1{font-size:clamp(40px,5.5vw,78px);letter-spacing:-1px}.stats .stat{background:linear-gradient(145deg,#192943,#111c30);border-color:#2c4264;border-radius:18px}.tile{border-radius:24px;background:linear-gradient(145deg,#1b2b45,#111c30);border-color:#2a3d5e;box-shadow:0 12px 30px #0003}.games .game{min-height:clamp(190px,18vw,250px);transition:transform .18s,border-color .18s,box-shadow .18s}.games .game:hover,.games .game:focus-visible{transform:translateY(-5px);border-color:#789fff;box-shadow:0 18px 38px #0006,0 0 0 3px #789fff30;outline:none}
+.joinCard{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;margin:8px 0 26px;padding:clamp(22px,2.4vw,34px);border:1px solid #3a4f75;border-radius:28px;background:linear-gradient(145deg,#1c2d4a,#111b30);box-shadow:0 22px 60px #0005}.joinCard h2{font-size:clamp(22px,2vw,30px);margin:0 0 8px}.joinCard p{color:#aab9d1;font-size:clamp(13px,1.1vw,16px);line-height:1.8;margin:0}.joinUrl{direction:ltr;text-align:left;color:#dce8ff!important;font-weight:800;margin-top:12px!important;overflow-wrap:anywhere}.qrTv{width:clamp(145px,15vw,210px);aspect-ratio:1;padding:8px;background:#fff;border-radius:18px;box-shadow:0 12px 34px #0006}.qrTv img{width:100%;height:100%;display:block}
+@media(max-width:650px){.joinCard{grid-template-columns:1fr;text-align:center}.qrTv{margin:auto}.joinUrl{text-align:center}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
 <header><div><div class="brand">PARTYBOX</div><div class="tag">کنسول بازی گروهی شما</div></div><div id="state" class="status">در حال اتصال به اتاق…</div></header>
 <section class="hero"><div class="eyebrow">TV CONSOLE · LOCAL PARTY</div><h1>شب بازی شروع می‌شود.</h1><p>گوشی‌ها را به دسته تبدیل کنید، بازیکن‌ها را دور هم جمع کنید و بازی را روی صفحهٔ بزرگ تجربه کنید.</p>
 <div class="stats"><div class="stat"><strong id="players">۱</strong><span>بازیکن در اتاق</span></div><div class="stat"><strong>۱۰</strong><span>ظرفیت کل اتاق</span></div><div class="stat"><strong>LAN</strong><span>شبکهٔ محلی</span></div></div></section>
+<section class="joinCard"><div><h2>به بازی ملحق شو</h2><p>با دوربین گوشی کد QR را اسکن کن تا صفحهٔ دسته باز شود. نامت را وارد کن و آمادهٔ رقابت شو.</p><p id="tvJoinUrl" class="joinUrl"></p></div><div class="qrTv"><img src="/qr.svg" alt="کد QR اتصال بازیکنان"></div></section>
 <div class="sectionhead"><div><h2>منوی اصلی</h2><p>با کنترل تلویزیون یا ریموت بین بخش‌ها حرکت کنید.</p></div></div>
 <div class="sectionhead"><div><h2>کتابخانهٔ بازی‌ها</h2><p>یک بازی انتخاب کن و با دستهٔ موبایل رقابت کن.</p></div></div>
 <section class="grid games">
@@ -50,6 +58,7 @@ class RoomServer(private val listener: Listener) {
 </div>
 <script>
 const state=document.getElementById('state'),players=document.getElementById('players'),playerNames=document.getElementById('playerNames'),feed=document.getElementById('feed');
+document.getElementById('tvJoinUrl').textContent='http://'+location.hostname+':8080/controller';
 const ws=new WebSocket('ws://'+location.hostname+':8081');
 ws.onopen=()=>{state.textContent='● اتاق متصل است';state.classList.add('ok');ws.send(JSON.stringify({type:'hello',role:'tv',player:'TV'}))};
 ws.onclose=()=>{state.textContent='اتصال قطع شد · در حال تلاش مجدد';state.classList.remove('ok');setTimeout(()=>location.reload(),2500)};
@@ -93,8 +102,8 @@ main{width:100%;max-width:1500px;margin:auto;flex:1;min-height:0;display:grid;gr
 .utility .key{min-width:clamp(90px,12vw,150px);height:clamp(32px,6vh,48px);border-radius:999px;font-size:clamp(11px,1.8vh,16px)}
 .key.down,.key:active{transform:translateY(2px) scale(.97);filter:brightness(1.25);box-shadow:inset 0 3px 8px #0007}
 @media(orientation:portrait){main{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;gap:10px;padding:4px 0}.shoulders{grid-column:1/3;grid-row:1}.dpad{grid-column:1;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.actions{grid-column:2;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.touchArea{grid-column:1/3;grid-row:3;height:15vh;min-height:90px;width:88%}.utility{grid-column:1/3;grid-row:4}.shoulders .key{width:28%;height:38px}}
-</style></head><body>
-<header class="top"><div class="brand">PARTYBOX</div><div id="state" class="status">دستهٔ میزبان · بازیکن ۱</div></header>
+:root{color-scheme:dark}body{background:radial-gradient(ellipse at 50% -20%,#263d68,transparent 55%),#0b1220}.key{box-shadow:inset 0 1px 0 #ffffff20,0 6px 16px #0007;transition:transform .08s,filter .08s}.key:active,.key.down{transform:translateY(2px) scale(.96);filter:brightness(1.3)}.touchArea{border:2px solid #425a7e;box-shadow:0 0 0 5px #111c30,0 0 30px #547dbb30,inset 0 2px 16px #0008}</style></head><body>
+<header class="top"><div class="brand">PARTYBOX</div><div class="nameBox"><input id="playerName" maxlength="20" value="Player" aria-label="نام بازیکن"><button id="saveName">ثبت نام</button></div><div id="state" class="status">در حال اتصال…</div></header>
 <main>
 <div class="shoulders"><button class="key" data-k="L1">L1</button><button class="key" data-k="R1">R1</button></div>
 <div class="dpad"><button class="key dir up" data-k="UP">↑</button><button class="key dir left" data-k="LEFT">←</button><div class="center"></div><button class="key dir right" data-k="RIGHT">→</button><button class="key dir down" data-k="DOWN">↓</button></div>
@@ -106,7 +115,9 @@ main{width:100%;max-width:1500px;margin:auto;flex:1;min-height:0;display:grid;gr
 const state=document.getElementById('state');let ws=null,retry=null,held=new Set();
 function send(key,pressed,extra={}){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'input',key,pressed,...extra}));}
 function releaseAll(){for(const k of held)send(k,false);held.clear();document.querySelectorAll('.key.down').forEach(b=>b.classList.remove('down'))}
-function connect(){if(ws&&(ws.readyState===0||ws.readyState===1))return;ws=new WebSocket('ws://'+location.hostname+':8081');ws.onopen=()=>{state.textContent='● متصل';ws.send(JSON.stringify({type:'hello',player:'Host Controller'}))};ws.onclose=()=>{state.textContent='اتصال مجدد…';releaseAll();ws=null;clearTimeout(retry);retry=setTimeout(connect,1200)};ws.onerror=()=>state.textContent='خطای اتصال'}
+function hello(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'hello',role:'controller',player:document.getElementById('playerName').value.trim()||'Player'}))}
+document.getElementById('saveName').addEventListener('click',hello);
+function connect(){if(ws&&(ws.readyState===0||ws.readyState===1))return;ws=new WebSocket('ws://'+location.hostname+':8081');ws.onopen=()=>{state.textContent='● متصل';hello()};ws.onclose=()=>{state.textContent='اتصال مجدد…';releaseAll();ws=null;clearTimeout(retry);retry=setTimeout(connect,1200)};ws.onerror=()=>state.textContent='خطای اتصال'}
 document.querySelectorAll('[data-k]').forEach(btn=>{const key=btn.dataset.k;btn.addEventListener('pointerdown',e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}if(!held.has(key)){held.add(key);btn.classList.add('down');send(key,true);if(navigator.vibrate)navigator.vibrate(10)}});const up=()=>{if(held.has(key)){held.delete(key);btn.classList.remove('down');send(key,false)}};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up))});
 const pad=document.getElementById('touchpad');let padPointer=null,lastX=0,lastY=0;
 pad.addEventListener('pointerdown',e=>{e.preventDefault();padPointer=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch(_){}const r=pad.getBoundingClientRect();lastX=(e.clientX-r.left)/r.width;lastY=(e.clientY-r.top)/r.height;send('TOUCHPAD',true,{phase:'start',x:lastX,y:lastY,dx:0,dy:0})});
@@ -122,10 +133,47 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
             return when (path) {
                 "/", "/tv" -> newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", tvPage)
                 "/controller" -> newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", controllerPage)
+                "/qr.svg" -> newFixedLengthResponse(Response.Status.OK, "image/svg+xml; charset=utf-8", qrSvg())
                 "/health" -> newFixedLengthResponse(Response.Status.OK, "text/plain; charset=utf-8", "PartyBox OK")
                 else -> newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain; charset=utf-8", "Not found")
             }
         }
+    }
+
+    private fun qrSvg(): String {
+        val interfaces = NetworkInterface.getNetworkInterfaces()
+            ?: return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"></svg>"
+        val candidates = mutableListOf<Pair<Int, String>>()
+        while (interfaces.hasMoreElements()) {
+            val network = interfaces.nextElement()
+            if (!network.isUp || network.isLoopback) continue
+            val addresses = network.inetAddresses
+            while (addresses.hasMoreElements()) {
+                val address = addresses.nextElement()
+                if (address is Inet4Address && !address.isLoopbackAddress && address.isSiteLocalAddress) {
+                    val n = network.name.lowercase()
+                    val priority = if (n.contains("wlan") || n.contains("ap")) 0 else if (n.contains("eth")) 1 else 2
+                    candidates.add(priority to address.hostAddress.orEmpty())
+                }
+            }
+        }
+        val ip = candidates.sortedBy { it.first }.firstOrNull()?.second ?: "127.0.0.1"
+        val url = "http://" + ip + ":8080/controller"
+        val matrix = com.google.zxing.MultiFormatWriter().encode(url, com.google.zxing.BarcodeFormat.QR_CODE, 33, 33,
+            mapOf(com.google.zxing.EncodeHintType.MARGIN to 1))
+        val size = matrix.width
+        val path = StringBuilder()
+        for (y in 0 until size) {
+            var x = 0
+            while (x < size) {
+                if (matrix[x, y]) {
+                    val start = x
+                    while (x < size && matrix[x, y]) x++
+                    path.append("M").append(start).append(" ").append(y).append("h").append(x-start).append("v1h-").append(x-start).append("z")
+                } else x++
+            }
+        }
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + size + " " + size + "\" shape-rendering=\"crispEdges\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"" + path + "\" fill=\"#081326\"/></svg>"
     }
 
     private val socket = object : WebSocketServer(InetSocketAddress("0.0.0.0", 8081)) {
