@@ -70,53 +70,49 @@ document.getElementById('gameStart').onclick=beginGame;
 </script></body></html>"""
 
     private val controllerPage = """<!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090d18"><title>PartyBox Gamepad</title>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#080e1c"><title>PartyBox Controller</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1b2b4a,#090d18 72%);color:#f4f7ff;font-family:system-ui,Arial;touch-action:none;user-select:none}
-body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);min-height:100dvh}
-.top{height:54px;display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:900;letter-spacing:2px;color:#a9c8ff;font-size:16px}.status{font-size:12px;color:#ffcf70;background:#202b40;border-radius:20px;padding:7px 12px}.status.ok{color:#7dffbd}
-.profile{display:flex;gap:8px;align-items:center;margin:2px auto 8px;width:min(100%,520px)}input{min-width:0;flex:1;background:#151f31;border:1px solid #334563;border-radius:12px;color:white;padding:10px 12px;font-size:14px;outline:none}
-main{width:min(100%,680px);margin:auto;display:flex;flex-direction:column;gap:clamp(12px,3vh,28px);flex:1;justify-content:center;padding-bottom:10px}
-.shoulders{display:flex;justify-content:space-between;gap:14px}.shoulders .key{width:30%;height:42px;border-radius:13px;font-size:13px}
-.deck{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(10px,4vw,36px)}
-.dpad{width:min(43vw,230px);height:min(43vw,230px);max-width:230px;max-height:230px;position:relative;margin:auto}
-.key{border:0;color:#f8fbff;font-weight:900;box-shadow:inset 0 1px 0 #ffffff26,0 6px 16px #0006;touch-action:none;display:flex;align-items:center;justify-content:center}
-.dir{position:absolute;background:linear-gradient(145deg,#344967,#1c2a42);border:1px solid #526989;font-size:clamp(22px,6vw,34px);width:34%;height:34%;border-radius:13px}
-.up{top:0;left:33%}.down{bottom:0;left:33%}.left{left:0;top:33%}.right{right:0;top:33%}.center{position:absolute;left:35%;top:35%;width:30%;height:30%;background:#172338;border-radius:50%;border:1px solid #334b6e}
-.actions{width:min(43vw,230px);height:min(43vw,230px);max-width:230px;max-height:230px;position:relative;margin:auto}
-.face{position:absolute;width:39%;height:39%;border-radius:50%;font-size:clamp(18px,5vw,28px);border:2px solid #ffffff30}
-.y{top:0;left:30%;background:linear-gradient(145deg,#f3bd46,#a96817)}.x{left:0;top:30%;background:linear-gradient(145deg,#5b9cff,#2456b0)}.b{right:0;top:30%;background:linear-gradient(145deg,#ff6d79,#a92243)}.a{bottom:0;left:30%;background:linear-gradient(145deg,#5be0a3,#16865e)}
-.utility{display:flex;justify-content:center;gap:18px}.utility .key{min-width:94px;height:40px;border-radius:14px;background:linear-gradient(145deg,#394a66,#1b2940);font-size:12px;letter-spacing:1px}
-.key.down,.key:active{transform:translateY(3px) scale(.96);filter:brightness(1.25);box-shadow:inset 0 3px 8px #0007}
-.hint{text-align:center;color:#7286a6;font-size:11px;margin-top:3px}
-@media (max-height:560px){.top{height:38px}.profile{margin-bottom:2px}main{gap:8px}.dpad,.actions{width:min(34vh,190px);height:min(34vh,190px)}.shoulders .key{height:32px}.utility .key{height:32px}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e1c;color:#f5f7fc;font-family:system-ui,Arial;touch-action:none;user-select:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 2.2vw env(safe-area-inset-bottom);min-height:100dvh}
+.top{height:clamp(34px,7vh,54px);display:flex;align-items:center;justify-content:space-between;flex:none}.brand{font-weight:900;letter-spacing:1px;font-size:clamp(14px,2.2vh,20px);color:#f5f7fc}.status{font-size:clamp(10px,1.6vh,13px);color:#aebbd0}
+main{width:100%;max-width:1500px;margin:auto;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.65fr 1fr;grid-template-rows:1fr auto;align-items:center;gap:1.2vw 2vw;padding:1vh 0}
+.shoulders{grid-column:1/4;grid-row:1;align-self:start;display:flex;justify-content:space-between;gap:2vw;pointer-events:none}
+.key{border:1px solid #425a7d;color:#f8fbff;font-weight:850;box-shadow:inset 0 1px 0 #ffffff20,0 5px 15px #0006;touch-action:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#243650,#14233b);user-select:none}
+.shoulders .key{pointer-events:auto;width:14%;height:clamp(34px,8vh,62px);border-radius:999px;font-size:clamp(14px,2.6vh,22px)}
+.dpad{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:min(23vw,40vh);height:min(23vw,40vh);max-width:350px;max-height:350px;position:relative;margin-top:3vh}
+.dir{position:absolute;background:linear-gradient(145deg,#344967,#1c2a42);border:1px solid #526989;font-size:clamp(22px,5vh,42px);width:35%;height:35%;border-radius:17px}
+.up{top:0;left:32.5%}.down{bottom:0;left:32.5%}.left{left:0;top:32.5%}.right{right:0;top:32.5%}.center{position:absolute;left:34%;top:34%;width:32%;height:32%;background:radial-gradient(circle,#304764,#17243a 70%);border-radius:50%;border:5px solid #263c5c;box-shadow:0 0 0 7px #18263d, inset 0 2px 12px #0009}
+.touchArea{grid-column:2;grid-row:1;align-self:center;justify-self:center;width:100%;height:min(48vh,330px);min-height:130px;border-radius:34px;border:3px solid #354968;background:radial-gradient(ellipse at 50% 30%,#202e48,#121d31 75%);box-shadow:0 0 0 5px #111c30,0 0 28px #29466b55,inset 0 2px 16px #0008;position:relative;touch-action:none;overflow:hidden}
+.touchArea:before{content:"";position:absolute;inset:12px;border-radius:22px;background-image:radial-gradient(#7e91ad35 1px,transparent 1.5px);background-size:9px 9px;opacity:.65;pointer-events:none}
+.touchArea:after{content:"";position:absolute;top:15px;left:calc(50% - 24px);width:48px;height:5px;border-radius:9px;background:#62759080;box-shadow:0 8px 0 -1px #62759055;pointer-events:none}
+.touchLabel{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:clamp(11px,1.8vh,15px);font-weight:800;color:#dce7f8;pointer-events:none}.touchSub{display:block;font-weight:400;color:#9eacc2;margin-top:4px}
+.actions{grid-column:3;grid-row:1;align-self:center;justify-self:center;width:min(23vw,40vh);height:min(23vw,40vh);max-width:350px;max-height:350px;position:relative;margin-top:3vh}
+.face{position:absolute;width:37%;height:37%;border-radius:28%;font-size:clamp(20px,5vh,42px);border:2px solid #ffffff30}
+.y{top:0;left:31.5%;background:#c7830d}.x{left:0;top:31.5%;background:#2863c6}.b{right:0;top:31.5%;background:#c51f3d}.a{bottom:0;left:31.5%;background:#07895e}
+.utility{grid-column:2;grid-row:2;display:flex;justify-content:center;gap:2vw;align-self:end}
+.utility .key{min-width:clamp(90px,12vw,150px);height:clamp(32px,6vh,48px);border-radius:999px;font-size:clamp(11px,1.8vh,16px)}
+.key.down,.key:active{transform:translateY(2px) scale(.97);filter:brightness(1.25);box-shadow:inset 0 3px 8px #0007}
+@media(orientation:portrait){main{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;gap:10px;padding:4px 0}.shoulders{grid-column:1/3;grid-row:1}.dpad{grid-column:1;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.actions{grid-column:2;grid-row:2;width:min(42vw,25vh);height:min(42vw,25vh)}.touchArea{grid-column:1/3;grid-row:3;height:15vh;min-height:90px;width:88%}.utility{grid-column:1/3;grid-row:4}.shoulders .key{width:28%;height:38px}}
 </style></head><body>
-<header class="top"><div class="brand">PARTYBOX <span style="color:#fff">/ GAMEPAD</span></div><div id="state" class="status">در حال اتصال…</div></header>
-<div class="profile"><input id="name" maxlength="20" aria-label="نام بازیکن" placeholder="نام بازیکن" value="Player"><span style="font-size:11px;color:#8da2c3">بازیکن</span></div>
+<header class="top"><div class="brand">PARTYBOX</div><div id="state" class="status">دستهٔ میزبان · بازیکن ۱</div></header>
 <main>
 <div class="shoulders"><button class="key" data-k="L1">L1</button><button class="key" data-k="R1">R1</button></div>
-<div class="deck">
-<div class="dpad"><button class="key dir up" data-k="UP">▲</button><button class="key dir left" data-k="LEFT">◀</button><div class="center"></div><button class="key dir right" data-k="RIGHT">▶</button><button class="key dir down" data-k="DOWN">▼</button></div>
+<div class="dpad"><button class="key dir up" data-k="UP">↑</button><button class="key dir left" data-k="LEFT">←</button><div class="center"></div><button class="key dir right" data-k="RIGHT">→</button><button class="key dir down" data-k="DOWN">↓</button></div>
+<div id="touchpad" class="touchArea"><div class="touchLabel">TOUCHPAD / تاچ‌پد<span class="touchSub">برای کنترل، لمس و حرکت دهید</span></div></div>
 <div class="actions"><button class="key face y" data-k="Y">Y</button><button class="key face x" data-k="X">X</button><button class="key face b" data-k="B">B</button><button class="key face a" data-k="A">A</button></div>
-</div>
 <div class="utility"><button class="key" data-k="SELECT">SELECT</button><button class="key" data-k="START">START</button></div>
-<div class="hint">برای حرکت و ضربه، دکمه‌ها را نگه دار؛ با رها کردن انگشت، ورودی آزاد می‌شود.</div>
 </main>
 <script>
-const state=document.getElementById('state'),nameBox=document.getElementById('name');let ws=null,retry=null,held=new Set();
-function send(key,pressed){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'input',key,pressed}));}
+const state=document.getElementById('state');let ws=null,retry=null,held=new Set();
+function send(key,pressed,extra={}){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'input',key,pressed,...extra}));}
 function releaseAll(){for(const k of held)send(k,false);held.clear();document.querySelectorAll('.key.down').forEach(b=>b.classList.remove('down'))}
-function connect(){if(ws&&(ws.readyState===0||ws.readyState===1))return;ws=new WebSocket('ws://'+location.hostname+':8081');
-ws.onopen=()=>{state.textContent='متصل';state.classList.add('ok');ws.send(JSON.stringify({type:'hello',player:nameBox.value}))};
-ws.onclose=()=>{state.textContent='اتصال مجدد…';state.classList.remove('ok');releaseAll();ws=null;clearTimeout(retry);retry=setTimeout(connect,1200)};
-ws.onerror=()=>{state.textContent='خطای اتصال';state.classList.remove('ok')};
-}
-nameBox.addEventListener('change',()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'hello',player:nameBox.value}))});
-document.querySelectorAll('[data-k]').forEach(btn=>{const key=btn.dataset.k;
-btn.addEventListener('pointerdown',e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}if(!held.has(key)){held.add(key);btn.classList.add('down');send(key,true);if(navigator.vibrate)navigator.vibrate(12)}});
-const up=()=>{if(held.has(key)){held.delete(key);btn.classList.remove('down');send(key,false)}};
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));
-});
+function connect(){if(ws&&(ws.readyState===0||ws.readyState===1))return;ws=new WebSocket('ws://'+location.hostname+':8081');ws.onopen=()=>{state.textContent='● متصل';ws.send(JSON.stringify({type:'hello',player:'Host Controller'}))};ws.onclose=()=>{state.textContent='اتصال مجدد…';releaseAll();ws=null;clearTimeout(retry);retry=setTimeout(connect,1200)};ws.onerror=()=>state.textContent='خطای اتصال'}
+document.querySelectorAll('[data-k]').forEach(btn=>{const key=btn.dataset.k;btn.addEventListener('pointerdown',e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}if(!held.has(key)){held.add(key);btn.classList.add('down');send(key,true);if(navigator.vibrate)navigator.vibrate(10)}});const up=()=>{if(held.has(key)){held.delete(key);btn.classList.remove('down');send(key,false)}};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up))});
+const pad=document.getElementById('touchpad');let padPointer=null,lastX=0,lastY=0;
+pad.addEventListener('pointerdown',e=>{e.preventDefault();padPointer=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch(_){}const r=pad.getBoundingClientRect();lastX=(e.clientX-r.left)/r.width;lastY=(e.clientY-r.top)/r.height;send('TOUCHPAD',true,{phase:'start',x:lastX,y:lastY,dx:0,dy:0})});
+pad.addEventListener('pointermove',e=>{if(padPointer!==e.pointerId)return;e.preventDefault();const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,dx=x-lastX,dy=y-lastY;lastX=x;lastY=y;send('TOUCHPAD',true,{phase:'move',x,y,dx,dy})});
+function endPad(e){if(padPointer!==e.pointerId)return;send('TOUCHPAD',false,{phase:'end',x:lastX,y:lastY,dx:0,dy:0});padPointer=null}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,endPad));
 window.addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});connect();
 </script></body></html>"""
 
@@ -165,12 +161,19 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
                     "input" -> {
                         if (roles[conn] != "controller") return
                         val key = packet.optString("key").take(12)
-                        if (key !in setOf("UP", "DOWN", "LEFT", "RIGHT", "A", "B", "X", "Y", "L1", "R1", "START", "SELECT")) return
+                        if (key !in setOf("UP", "DOWN", "LEFT", "RIGHT", "A", "B", "X", "Y", "L1", "R1", "START", "SELECT", "TOUCHPAD")) return
                         val output = JSONObject()
                             .put("type", "input")
                             .put("player", names[conn] ?: "Player")
                             .put("key", key)
                             .put("pressed", packet.optBoolean("pressed", true))
+                        if (key == "TOUCHPAD") {
+                            output.put("phase", packet.optString("phase", "move"))
+                                .put("x", packet.optDouble("x", 0.0))
+                                .put("y", packet.optDouble("y", 0.0))
+                                .put("dx", packet.optDouble("dx", 0.0))
+                                .put("dy", packet.optDouble("dy", 0.0))
+                        }
                         broadcast(output.toString())
                     }
                 }
