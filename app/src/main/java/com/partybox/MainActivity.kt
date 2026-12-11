@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.content.res.Configuration
+import android.view.WindowManager
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -36,8 +38,65 @@ class MainActivity : Activity(), RoomServer.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        buildDashboard()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        renderForOrientation()
         startRoom()
+    }
+
+    private fun renderForOrientation() {
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) buildGamepadOnly()
+        else { window.decorView.systemUiVisibility = 0; buildDashboard() }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        renderForOrientation()
+    }
+
+    private fun buildGamepadOnly() {
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(18), dp(10), dp(18), dp(10)); setBackgroundColor(bg) }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(text("PARTYBOX", 16f, white, true), LinearLayout.LayoutParams(0, dp(34), 1f))
+        header.addView(text("دستهٔ میزبان • بازیکن ۱", 12f, muted))
+        root.addView(header)
+        val shoulder = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        shoulder.addView(padButton("L1", "L1"), LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(8) })
+        shoulder.addView(padButton("R1", "R1"), LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(8) })
+        root.addView(shoulder)
+        val middle = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        val dpad = GridLayout(this).apply { columnCount = 3; rowCount = 3 }
+        val directions = listOf("" to "", "▲" to "UP", "" to "", "◀" to "LEFT", "" to "", "▶" to "RIGHT", "" to "", "▼" to "DOWN")
+        directions.forEach { (label, key) ->
+            val view: View = if (key.isEmpty()) View(this@MainActivity) else padButton(label, key)
+            dpad.addView(view, GridLayout.LayoutParams().apply { width = dp(62); height = dp(62); setMargins(dp(3), dp(3), dp(3), dp(3)) })
+        }
+        middle.addView(dpad, LinearLayout.LayoutParams(0, -2, 1f))
+        val face = GridLayout(this).apply { columnCount = 2; rowCount = 2 }
+        listOf("Y", "X", "B", "A").forEach { key ->
+            val color = when (key) { "A" -> Color.rgb(25,143,99); "B" -> Color.rgb(181,48,69); "X" -> Color.rgb(45,99,185); else -> Color.rgb(180,119,26) }
+            face.addView(padButton(key, key, color), GridLayout.LayoutParams().apply { width = dp(64); height = dp(64); setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        }
+        middle.addView(face, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(middle, LinearLayout.LayoutParams(-1, 0, 1f))
+        val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        bottom.addView(padButton("SELECT", "SELECT"), LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(8) })
+        bottom.addView(padButton("START", "START"), LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(8) })
+        root.addView(bottom)
+        setContentView(root)
+    }
+
+    private fun padButton(label: String, key: String, color: Int = panel2): Button = Button(this).apply {
+        text = label; textSize = if (label.length > 1) 11f else 20f; setTextColor(white); isAllCaps = false
+        background = rounded(color, 18); setPadding(0, 0, 0, 0); stateListAnimator = null
+        setOnTouchListener { _, event ->
+            if (!serverStarted) return@setOnTouchListener true
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> server.hostInput(key, true)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> server.hostInput(key, false)
+            }
+            true
+        }
     }
 
     private fun buildDashboard() {
@@ -288,7 +347,7 @@ class MainActivity : Activity(), RoomServer.Listener {
     }
 
     override fun onCount(count: Int) {
-        runOnUiThread { players.text = "بازیکنان متصل: $count (شامل میزبان)" }
+        runOnUiThread { if (::players.isInitialized) players.text = "بازیکنان متصل: $count (شامل میزبان)" }
     }
 
     override fun onError(message: String) {
