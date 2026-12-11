@@ -161,7 +161,7 @@ window.addEventListener('blur',releaseAll);document.addEventListener('visibility
     }
 
     fun hostInput(key: String, pressed: Boolean) {
-        if (key !in setOf("▲", "▼", "◀", "▶", "A", "B", "START")) return
+        if (key !in setOf("UP", "DOWN", "LEFT", "RIGHT", "A", "B", "X", "Y", "L1", "R1", "START", "SELECT")) return
         val message = JSONObject().put("type", "input").put("player", "Host")
             .put("key", key).put("pressed", pressed).toString()
         broadcast(message)
