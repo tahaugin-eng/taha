@@ -22,7 +22,9 @@ class MainActivity : Activity(), RoomServer.Listener {
     private lateinit var status: TextView
     private lateinit var players: TextView
     private lateinit var server: RoomServer
-    private var serverStarted = false\n    private var lastTouchX = 0f\n    private var lastTouchY = 0f
+    private var serverStarted = false
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
     private var roomUrl: String? = null
     private lateinit var scroll: ScrollView
     private lateinit var homeSection: View
@@ -73,7 +75,9 @@ class MainActivity : Activity(), RoomServer.Listener {
         }
         middle.addView(dpad, LinearLayout.LayoutParams(0, -2, 1f))
         val touchpad = TextView(this).apply {
-            text = "TOUCHPAD / تاچ‌پد\n\\nبرای کنترل، لمس و حرکت دهید"
+            text = "TOUCHPAD / تاچ‌پد
+\
+برای کنترل، لمس و حرکت دهید"
             gravity = Gravity.CENTER
             textSize = 14f
             setTextColor(white)
